@@ -1,0 +1,21 @@
+services:
+  smena:
+    build: .
+    container_name: smena
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      SMENA_DATA_DIR: /data
+      SMENA_HOST: 0.0.0.0
+      SMENA_PORT: "3000"
+      SMENA_TIMEZONE: ${SMENA_TIMEZONE:-Europe/Moscow}
+      SMENA_ORIGIN: ${SMENA_ORIGIN:-}
+      SMENA_COOKIE_SECURE: ${SMENA_COOKIE_SECURE:-0}
+      SMENA_BOOTSTRAP_USERNAME: ${SMENA_BOOTSTRAP_USERNAME:-owner}
+      SMENA_BOOTSTRAP_PASSWORD: ${SMENA_BOOTSTRAP_PASSWORD:?Задайте SMENA_BOOTSTRAP_PASSWORD в .env}
+    volumes:
+      - smena-data:/data
+
+volumes:
+  smena-data:

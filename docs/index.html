@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Смена — учёт проката инструмента без облака</title>
+<meta name="description" content="Локальная система занятости, броней, выдачи, возврата и залога для небольшого проката инструмента.">
+<style>
+  :root {
+    --ink: #1c2320;
+    --muted: #5b655f;
+    --paper: #f4f1ea;
+    --surface: #fffdf8;
+    --line: #d9d3c5;
+    --rust: #b4491f;
+    --rust-dark: #8f3614;
+    --teal: #1d5a55;
+    --dark: #1f2b27;
+    --amber: #e9b45c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; line-height: 1.55;
+  }
+  a { color: var(--teal); }
+  .wrap { width: min(1120px, 100%); margin: 0 auto; padding: 0 24px; }
+  header {
+    background: var(--dark); color: #f6f1e4; position: sticky; top: 0; z-index: 10;
+    border-bottom: 1px solid #34433d;
+  }
+  .nav { display: flex; align-items: center; gap: 26px; min-height: 66px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: 0.04em; font-size: 1.1rem; }
+  .logo i {
+    width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #d4692f 0 48%, var(--amber) 48% 100%);
+    box-shadow: inset 0 0 0 3px var(--dark); display: block;
+  }
+  .nav-links { display: flex; gap: 18px; margin-left: auto; flex-wrap: wrap; }
+  .nav-links a { color: #c9d2cd; text-decoration: none; font-size: 0.9rem; }
+  .nav-links a:hover { color: #fff; }
+  .btn {
+    display: inline-block; background: var(--rust); color: #fff; text-decoration: none;
+    padding: 11px 18px; border-radius: 9px; font-weight: 650; font-size: 0.92rem;
+  }
+  .btn:hover { background: var(--rust-dark); }
+  .btn.ghost { background: transparent; border: 1px solid #5d6d66; color: #f2eee2; }
+  .btn.ghost:hover { background: #2d3b36; }
+  .hero { padding: 74px 0 58px; background: var(--dark); color: #f6f1e4; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
+  .eyebrow { color: var(--amber); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.74rem; font-weight: 700; }
+  h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.06; letter-spacing: -0.035em; margin: 12px 0 18px; }
+  .hero p { color: #c9d2cd; font-size: 1.05rem; max-width: 38ch; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+  .hero-note { color: #93a09a; font-size: 0.78rem; margin-top: 18px; }
+  .mock {
+    background: #f7f3e9; border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    overflow: hidden; color: var(--ink);
+  }
+  .mock-top { background: #26332e; color: #dfe7e2; padding: 9px 13px; font-size: 0.72rem; display: flex; justify-content: space-between; }
+  .mock-body { padding: 12px; }
+  .mock-grid { display: grid; grid-template-columns: 132px repeat(5, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); font-size: 0.62rem; }
+  .mock-grid div { background: #fffdf8; padding: 7px 6px; min-height: 36px; }
+  .mock-grid .hd { background: #ede8dc; font-weight: 700; }
+  .mock-grid .chip { background: #d8e9e6; border-left: 2px solid var(--teal); border-radius: 4px; }
+  .mock-grid .chip.warn { background: #f6dede; border-left-color: #9e2f2f; }
+  section { padding: 62px 0; }
+  h2 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); letter-spacing: -0.025em; margin: 0 0 12px; }
+  .lead { color: var(--muted); max-width: 62ch; margin: 0 0 30px; }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .feature .num { color: var(--rust); font-weight: 800; font-size: 0.75rem; letter-spacing: 0.08em; }
+  .feature h3 { margin: 7px 0 6px; font-size: 1.02rem; }
+  .feature p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .band { background: #eae4d6; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: s; }
+  .step { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .step::before { counter-increment: s; content: "0" counter(s); display: block; font-weight: 800; color: var(--teal); font-size: 0.8rem; letter-spacing: 0.1em; }
+  .step h3 { margin: 6px 0; font-size: 0.98rem; }
+  .step p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 35px; align-items: start; }
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li { padding: 8px 0 8px 28px; position: relative; border-bottom: 1px solid var(--line); }
+  .checklist li::before { content: "✓"; position: absolute; left: 0; top: 8px; color: var(--teal); font-weight: 800; }
+  .price-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .price { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; position: relative; }
+  .price.hot { border-color: var(--rust); box-shadow: 0 8px 30px rgba(180,73,31,0.12); }
+  .price .badge { position: absolute; top: -11px; left: 20px; background: var(--rust); color: #fff; font-size: 0.68rem; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.05em; }
+  .price h3 { margin: 0 0 4px; }
+  .price .sum { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.03em; margin: 10px 0; }
+  .price .sum small { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+  .price ul { padding-left: 18px; color: var(--muted); font-size: 0.86rem; }
+  .note { font-size: 0.78rem; color: var(--muted); margin-top: 18px; }
+  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  summary { cursor: pointer; font-weight: 650; }
+  details p { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
+  footer { background: var(--dark); color: #b9c4be; padding: 36px 0; font-size: 0.84rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  footer a { color: #e9e3d4; }
+  .danger { color: #8d2c2c; }
+  @media (max-width: 900px) {
+    .hero .wrap, .split { grid-template-columns: 1fr; }
+    .features, .price-row { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .faq { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 560px) {
+    .steps { grid-template-columns: 1fr; }
+    .hero { padding: 48px 0 40px; }
+    section { padding: 44px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo"><i></i> Смена</div>
+    <nav class="nav-links">
+      <a href="#features">Возможности</a>
+      <a href="#how">Как работает</a>
+      <a href="#price">Цена</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <a class="btn" href="#contact">Показать демо</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">self-hosted · без облака · на русском</div>
+      <h1>Прокат видит, что свободно. Без двойных броней.</h1>
+      <p>«Смена» — локальный учёт занятости, броней, выдачи и возврата инструмента. Ставится на мини-ПК в подсобке, работает без интернета, данные остаются у проката.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#contact">Запросить демонстрацию</a>
+        <a class="btn ghost" href="#features">Что внутри</a>
+      </div>
+      <div class="hero-note">MVP: 8 экранов, акты A4, залог, аудит, резервные копии. Без онлайн-оплаты и витрины.</div>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="mock-top"><span>Смена · Доска занятости</span><span>Пн–Сб</span></div>
+      <div class="mock-body">
+        <div class="mock-grid">
+          <div class="hd">Единица</div><div class="hd">пн 01</div><div class="hd">вт 02</div><div class="hd">ср 03</div><div class="hd">чт 04</div><div class="hd">пт 05</div>
+          <div>ИНВ-001<br>Перфоратор</div><div class="chip">БР-42</div><div class="chip">БР-42</div><div></div><div class="chip">БР-51</div><div></div>
+          <div>ИНВ-002<br>Шуруповёрт</div><div></div><div></div><div class="chip warn">просрочено</div><div class="chip warn">просрочено</div><div></div>
+          <div>ИНВ-003<br>Генератор</div><div class="chip">БР-44</div><div></div><div></div><div></div><div class="chip">БР-58</div>
+          <div>ИНВ-004<br>Компрессор</div><div></div><div class="chip">ремонт</div><div class="chip">ремонт</div><div></div><div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="eyebrow">ежедневный цикл</div>
+    <h2>От звонка до возврата — на одном экране</h2>
+    <p class="lead">Каталог единиц и комплектов, календарь занятости, бронь с проверкой конфликтов, выдача по чек-листу, акт, залог и простая аналитика.</p>
+    <div class="features">
+      <div class="feature"><div class="num">01</div><h3>Доска занятости</h3><p>День и неделя по единицам. Локальные даты точки, просрочки, ремонт и брони «под риском».</p></div>
+      <div class="feature"><div class="num">02</div><h3>Брони без наложений</h3><p>Проверка пересечений и буфера подготовки в одной транзакции. Конкурентный запрос получает 409, а не вторую бронь.</p></div>
+      <div class="feature"><div class="num">03</div><h3>Выдача и возврат</h3><p>Чек-лист комплекта, состояние, повреждения, подписант и печатный акт A4 с хешем документа.</p></div>
+      <div class="feature"><div class="num">04</div><h3>Залог без онлайн-платежей</h3><p>Удержание, возврат и остаток сходятся. Приложение не принимает оплату и не подменяет кассу.</p></div>
+      <div class="feature"><div class="num">05</div><h3>Клиенты и история</h3><p>Физлица и организации, поиск по имени и телефону, история броней. Без сканов паспортов.</p></div>
+      <div class="feature"><div class="num">06</div><h3>Отчёты и копии</h3><p>Загрузка, простои, суммы и залоги по локальным датам. Экспорт CSV/JSON, backup и restore.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="band">
+  <div class="wrap">
+    <div class="eyebrow">как проходит смена</div>
+    <h2>Четыре шага, без бумажного дубля</h2>
+    <p class="lead">Оператор работает с ноутбука или планшета в локальной сети. Интернет не обязателен.</p>
+    <div class="steps">
+      <div class="step"><h3>Смотрит доску</h3><p>Видит свободные единицы на нужный день и выбирает подходящую.</p></div>
+      <div class="step"><h3>Оформляет бронь</h3><p>Клиент, период, единицы. Система считает дни, сумму и залог и проверяет конфликты.</p></div>
+      <div class="step"><h3>Выдаёт</h3><p>Чек-лист, состояние, залог, подпись. Акт печатается или сохраняется в PDF браузером.</p></div>
+      <div class="step"><h3>Принимает возврат</h3><p>Фиксирует повреждения и удержание, возвращает остаток залога и закрывает бронь.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">границы продукта</div>
+      <h2>Что «Смена» делает и чего не делает</h2>
+      <p class="lead">Это операционный инструмент, а не касса и не бухгалтерия. Границы указаны честно, чтобы не было ложных ожиданий.</p>
+    </div>
+    <div>
+      <ul class="checklist">
+        <li>Каталог, календарь, бронь, выдача, возврат, залог, акты, клиенты, отчёты</li>
+        <li>Роли owner / operator / viewer, сессии, CSRF, журнал действий</li>
+        <li>SQLite, резервное копирование и восстановление на другом компьютере</li>
+        <li>Работа в локальной сети без внешних CDN и запросов</li>
+        <li class="danger">Нет онлайн-оплаты, эквайринга, фискальных чеков и витрины</li>
+        <li class="danger">Нет SMS, e-mail, 1С и квалифицированной электронной подписи</li>
+        <li class="danger">Акт — простая печатная форма; юридическую силу проверяет юрист проката</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="price" class="band">
+  <div class="wrap">
+    <div class="eyebrow">цена-гипотеза, не оферта</div>
+    <h2>Стоимость установки и поддержки</h2>
+    <p class="lead">Цены требуют проверки на интервью. Железо, ОС, электричество и интернет — на стороне проката.</p>
+    <div class="price-row">
+      <div class="price hot">
+        <span class="badge">для одной точки</span>
+        <h3>Под ключ</h3>
+        <div class="sum">30–45 тыс. ₽ <small>установка</small></div>
+        <ul>
+          <li>Установка на компьютер проката</li>
+          <li>Настройка точки и часового пояса</li>
+          <li>Перенос 100–300 единиц вручную</li>
+          <li>Обучение 1–2 часа</li>
+          <li>Поддержка 4–6 тыс. ₽/мес</li>
+        </ul>
+      </div>
+      <div class="price">
+        <h3>Самостоятельно</h3>
+        <div class="sum">2–3 тыс. ₽ <small>/мес</small></div>
+        <ul>
+          <li>Архив и инструкция</li>
+          <li>Обновления</li>
+          <li>Консультации</li>
+          <li>Установка силами проката</li>
+        </ul>
+      </div>
+      <div class="price">
+        <h3>Пилот</h3>
+        <div class="sum">30% <small>от установки</small></div>
+        <ul>
+          <li>1 точка, 20–50 единиц</li>
+          <li>1 неделя реальных выдач</li>
+          <li>Разбор ошибок</li>
+          <li>Предоплата до начала</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">HYPOTHESIS: цены и сроки не являются офертой. Окончательные условия — после демонстрации и интервью.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">вопросы</div>
+    <h2>Коротко о важном</h2>
+    <div class="faq">
+      <details><summary>Нужен ли интернет?</summary><p>Нет для ежедневных операций. Приложение и браузер работают в локальной сети. Интернет нужен только для обновлений и удалённой поддержки, если вы её разрешите.</p></details>
+      <details><summary>Где хранятся данные?</summary><p>В SQLite и файлах на компьютере проката. Резервная копия создаётся вручную или по расписанию средствами ОС; её можно восстановить на другом компьютере.</p></details>
+      <details><summary>Можно ли принимать оплату?</summary><p>Нет. «Смена» не принимает платежи и не печатает фискальные чеки. Наличные, терминал и касса остаются отдельно.</p></details>
+      <details><summary>Что с юридической силой акта?</summary><p>Акт — печатная форма с данными сторон, комплектом, состоянием, залогом и хешем. Это не квалифицированная электронная подпись. Шаблон должен проверить юрист.</p></details>
+      <details><summary>Сколько точек поддерживается?</summary><p>Схема данных рассчитана на несколько точек, интерфейс MVP — одна активная точка с фильтром. Мультиточка проверяется на пилоте.</p></details>
+      <details><summary>Как проходит пилот?</summary><p>Одна точка, 20–50 единиц, неделя реальных выдач и возвратов. Сравниваем время операции и число конфликтов с текущим процессом.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="band">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">следующий шаг</div>
+      <h2>Покажем 15 минут на ваших данных</h2>
+      <p class="lead">Демонстрация на ноутбуке: 20 единиц, бронь, выдача, возврат с удержанием, печать акта. Можно отключить Wi-Fi и повторить.</p>
+      <p><strong>Контакт:</strong> GitHub Issues репозитория проекта. Публичный адрес репозитория указывается при публикации; до этого связь — через владельца проекта.</p>
+    </div>
+    <div class="feature">
+      <h3>Что подготовить к демо</h3>
+      <p>Список 10–20 реальных единиц с ценами и залогом, часы работы точки и один типичный сценарий выдачи/возврата. Этого достаточно, чтобы проверить скорость и конфликты.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Смена</strong> · self-hosted MVP для проката инструмента</div>
+    <div>MIT · цены и сроки — гипотеза, не оферта · <a href="#features">наверх</a></div>
+  </div>
+</footer>
+</body>
+</html>

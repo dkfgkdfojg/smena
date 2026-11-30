@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Смена — прокат инструмента</title>
+<meta name="csrf-token" content="">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="boot" id="boot">Загрузка «Смены»…</div>
+
+<div id="shell" class="shell" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <strong>Смена</strong>
+        <small id="org-name">Прокат инструмента</small>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Разделы">
+      <button data-view="board" class="nav-btn active">Доска</button>
+      <button data-view="catalog" class="nav-btn">Каталог</button>
+      <button data-view="bookings" class="nav-btn">Брони</button>
+      <button data-view="clients" class="nav-btn">Клиенты</button>
+      <button data-view="reports" class="nav-btn">Отчёты</button>
+      <button data-view="settings" class="nav-btn" id="nav-settings" hidden>Настройки</button>
+    </nav>
+    <div class="userbox">
+      <select id="location-select" aria-label="Точка"></select>
+      <span id="user-label" class="user-label"></span>
+      <button class="btn ghost small" id="logout-btn">Выйти</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="view-board" class="view">
+      <div class="view-head">
+        <div>
+          <h1>Доска занятости</h1>
+          <p class="sub" id="board-sub">Локальные даты точки</p>
+        </div>
+        <div class="controls">
+          <label class="field inline">Дата
+            <input type="date" id="board-date">
+          </label>
+          <label class="field inline">Дней
+            <select id="board-days">
+              <option value="1">1</option>
+              <option value="7" selected>7</option>
+              <option value="14">14</option>
+            </select>
+          </label>
+          <button class="btn" id="board-new">Новая бронь</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="dot reserved"></i>бронь</span>
+        <span><i class="dot issued"></i>выдано</span>
+        <span><i class="dot overdue"></i>просрочено</span>
+        <span><i class="dot risk"></i>под риском</span>
+        <span><i class="dot repair"></i>ремонт</span>
+      </div>
+      <div class="board-wrap">
+        <table class="board" id="board-table"></table>
+      </div>
+      <p class="hint">Ячейка с бронью открывает карточку. Пустая ячейка создаёт бронь на эту дату и единицу.</p>
+    </section>
+
+    <section id="view-catalog" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <h1>Каталог единиц</h1>
+          <p class="sub">Инвентарные номера, цены, залог и комплект</p>
+        </div>
+        <div class="controls">
+          <input type="search" id="unit-search" placeholder="Поиск: номер, модель, серийный">
+          <select id="unit-status-filter">
+            <option value="">Все статусы</option>
+            <option value="available">Доступна</option>
+            <option value="repair">Ремонт</option>
+            <option value="retired">Списана</option>
+          </select>
+          <button class="btn" id="unit-new" hidden>Добавить единицу</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="data" id="units-table"></table></div>
+    </section>
+
+    <section id="view-bookings" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <h1>Брони</h1>
+          <p class="sub">Создание, выдача, возврат и закрытие</p>
+        </div>
+        <div class="controls">
+          <select id="booking-status-filter">
+            <option value="">Все статусы</option>
+            <option value="reserved">Забронирована</option>
+            <option value="issued">Выдана</option>
+            <option value="returned">Возвращена</option>
+            <option value="closed">Закрыта</option>
+            <option value="cancelled">Отменена</option>
+          </select>
+          <button class="btn" id="booking-new">Новая бронь</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="data" id="bookings-table"></table></div>
+    </section>
+
+    <section id="view-clients" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <h1>Клиенты</h1>
+          <p class="sub">Контакты и история без сканов документов</p>
+        </div>
+        <div class="controls">
+          <input type="search" id="client-search" placeholder="Имя или телефон">
+          <button class="btn" id="client-new">Добавить клиента</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table class="data" id="clients-table"></table></div>
+    </section>
+
+    <section id="view-reports" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <h1>Отчёты</h1>
+          <p class="sub">Период считается по локальным датам точки</p>
+        </div>
+        <div class="controls">
+          <label class="field inline">С <input type="date" id="report-from"></label>
+          <label class="field inline">По <input type="date" id="report-to"></label>
+          <button class="btn" id="report-run">Построить</button>
+        </div>
+      </div>
+      <div id="report-cards" class="cards"></div>
+      <div class="controls export-row">
+        <a class="btn ghost" id="export-csv" href="#">CSV загрузки</a>
+        <a class="btn ghost" id="export-bookings" href="#">CSV броней</a>
+        <a class="btn ghost" id="export-json" href="#">JSON отчёта</a>
+      </div>
+      <div class="table-wrap"><table class="data" id="report-table"></table></div>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <h1>Настройки</h1>
+          <p class="sub">Только для роли owner</p>
+        </div>
+        <div class="controls">
+          <button class="btn ghost" id="backup-btn">Создать резервную копию</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <form class="panel" id="settings-form">
+          <h2>Организация и точка</h2>
+          <label class="field">Название организации <input name="org_name"></label>
+          <label class="field">ИНН <input name="inn"></label>
+          <label class="field">Адрес <input name="address"></label>
+          <label class="field">Телефон <input name="phone"></label>
+          <label class="field">Часовой пояс точки
+            <input name="default_timezone" placeholder="Europe/Moscow">
+          </label>
+          <p class="hint">Смена пояса требует подтверждения и не меняет пояс старых броней.</p>
+          <label class="check"><input type="checkbox" name="confirm_timezone"> Подтверждаю смену часового пояса</label>
+          <label class="field">Буфер подготовки, минут <input name="turnaround_minutes" type="number" min="0" max="1440"></label>
+          <label class="field">Часы работы (начало/конец)
+            <span class="row">
+              <input name="work_start" placeholder="09:00">
+              <input name="work_end" placeholder="18:00">
+            </span>
+          </label>
+          <button class="btn" type="submit">Сохранить настройки</button>
+        </form>
+
+        <div class="panel">
+          <h2>Пользователи</h2>
+          <div id="users-list" class="stack"></div>
+          <form id="user-form" class="stack bordered-top">
+            <label class="field">Логин <input name="username" autocomplete="off"></label>
+            <label class="field">Пароль (от 12 символов) <input name="password" type="password" autocomplete="new-password"></label>
+            <label class="field">Роль
+              <select name="role">
+                <option value="operator">Оператор</option>
+                <option value="viewer">Наблюдатель</option>
+                <option value="owner">Владелец</option>
+              </select>
+            </label>
+            <button class="btn" type="submit">Создать пользователя</button>
+          </form>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Аудит действий</h2>
+        <div class="table-wrap"><table class="data" id="audit-table"></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

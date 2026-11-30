@@ -3,245 +3,507 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Смена — учёт проката инструмента без облака</title>
+<title>Смена — операционный контур проката инструмента</title>
 <meta name="description" content="Локальная система занятости, броней, выдачи, возврата и залога для небольшого проката инструмента.">
 <style>
   :root {
-    --ink: #1c2320;
-    --muted: #5b655f;
-    --paper: #f4f1ea;
-    --surface: #fffdf8;
-    --line: #d9d3c5;
-    --rust: #b4491f;
-    --rust-dark: #8f3614;
-    --teal: #1d5a55;
-    --dark: #1f2b27;
-    --amber: #e9b45c;
+    --bg: #0c100e;
+    --panel: #121815;
+    --panel-2: #171e1a;
+    --panel-3: #0f1411;
+    --line: #2b352f;
+    --line-hi: #3d4b43;
+    --ink: #e7eee9;
+    --muted: #9aa8a0;
+    --signal: #f2c200;
+    --signal-ink: #11150f;
+    --green: #35d07f;
+    --green-soft: #16271d;
+    --red: #ff6259;
+    --red-soft: #2a1717;
+    --amber: #f2a900;
+    --amber-soft: #2a2312;
+    --mono: "DejaVu Sans Mono", "Liberation Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --r: 5px;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0; color: var(--ink); background: var(--paper);
-    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; line-height: 1.55;
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--teal); }
-  .wrap { width: min(1120px, 100%); margin: 0 auto; padding: 0 24px; }
+  a { color: var(--signal); text-decoration: none; border-bottom: 1px solid rgba(242,194,0,0.45); }
+  a:hover { border-bottom-color: var(--signal); }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--signal); outline-offset: 2px;
+  }
+  .wrap { width: min(1180px, 100%); margin: 0 auto; padding: 0 20px; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* system strip */
+  .sysbar { background: #080b09; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .sysbar .wrap {
+    min-height: 30px; display: flex; align-items: center; justify-content: space-between;
+    gap: 18px; flex-wrap: wrap; font-family: var(--mono);
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .sysbar b { color: var(--green); font-weight: 600; }
+  .sysbar .sys-set { display: flex; gap: 16px; flex-wrap: wrap; }
+  .sysbar .sys-set span::before { content: "["; color: var(--line-hi); }
+  .sysbar .sys-set span::after { content: "]"; color: var(--line-hi); }
+
+  /* header */
   header {
-    background: var(--dark); color: #f6f1e4; position: sticky; top: 0; z-index: 10;
-    border-bottom: 1px solid #34433d;
+    position: sticky; top: 0; z-index: 20; background: var(--bg);
+    border-bottom: 1px solid var(--line-hi);
   }
-  .nav { display: flex; align-items: center; gap: 26px; min-height: 66px; flex-wrap: wrap; }
-  .logo { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: 0.04em; font-size: 1.1rem; }
+  .nav { display: flex; align-items: center; gap: 24px; min-height: 64px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.92rem; }
   .logo i {
-    width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #d4692f 0 48%, var(--amber) 48% 100%);
-    box-shadow: inset 0 0 0 3px var(--dark); display: block;
+    position: relative; width: 28px; height: 28px; display: block;
+    background: var(--signal); border: 1px solid #ffe066; border-radius: 2px;
   }
-  .nav-links { display: flex; gap: 18px; margin-left: auto; flex-wrap: wrap; }
-  .nav-links a { color: #c9d2cd; text-decoration: none; font-size: 0.9rem; }
-  .nav-links a:hover { color: #fff; }
+  .logo i::after {
+    content: ""; position: absolute; right: -1px; bottom: -1px;
+    width: 9px; height: 9px; background: var(--green); border: 1px solid var(--bg);
+  }
+  .logo small { display: block; color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: 0.14em; font-weight: 500; }
+  .nav-links { display: flex; gap: 2px; margin-left: auto; align-items: center; }
+  .nav-links a {
+    color: var(--muted); border: 1px solid transparent; border-bottom-color: transparent;
+    padding: 7px 9px; font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .nav-links a:hover { color: var(--ink); background: var(--panel-2); }
+  .nav-links a:focus-visible { color: var(--ink); }
+
   .btn {
-    display: inline-block; background: var(--rust); color: #fff; text-decoration: none;
-    padding: 11px 18px; border-radius: 9px; font-weight: 650; font-size: 0.92rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--signal); color: var(--signal-ink); text-decoration: none;
+    border: 1px solid var(--signal); border-radius: var(--r);
+    padding: 10px 15px; font-weight: 750; font-size: 0.84rem; line-height: 1.1;
+    letter-spacing: 0.01em;
   }
-  .btn:hover { background: var(--rust-dark); }
-  .btn.ghost { background: transparent; border: 1px solid #5d6d66; color: #f2eee2; }
-  .btn.ghost:hover { background: #2d3b36; }
-  .hero { padding: 74px 0 58px; background: var(--dark); color: #f6f1e4; }
-  .hero .wrap { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
-  .eyebrow { color: var(--amber); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.74rem; font-weight: 700; }
-  h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.06; letter-spacing: -0.035em; margin: 12px 0 18px; }
-  .hero p { color: #c9d2cd; font-size: 1.05rem; max-width: 38ch; }
-  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
-  .hero-note { color: #93a09a; font-size: 0.78rem; margin-top: 18px; }
-  .mock {
-    background: #f7f3e9; border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
-    overflow: hidden; color: var(--ink);
+  .btn:hover { background: #ffd21a; border-color: #ffd21a; border-bottom-color: #ffd21a; }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line-hi); }
+  .btn.ghost:hover { background: var(--panel-2); border-color: var(--muted); }
+  .btn.small { padding: 7px 10px; font-size: 0.76rem; }
+
+  /* hero */
+  .hero { border-bottom: 1px solid var(--line); padding: 54px 0 46px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 44px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; color: var(--signal);
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; font-weight: 600;
   }
-  .mock-top { background: #26332e; color: #dfe7e2; padding: 9px 13px; font-size: 0.72rem; display: flex; justify-content: space-between; }
-  .mock-body { padding: 12px; }
-  .mock-grid { display: grid; grid-template-columns: 132px repeat(5, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); font-size: 0.62rem; }
-  .mock-grid div { background: #fffdf8; padding: 7px 6px; min-height: 36px; }
-  .mock-grid .hd { background: #ede8dc; font-weight: 700; }
-  .mock-grid .chip { background: #d8e9e6; border-left: 2px solid var(--teal); border-radius: 4px; }
-  .mock-grid .chip.warn { background: #f6dede; border-left-color: #9e2f2f; }
-  section { padding: 62px 0; }
-  h2 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); letter-spacing: -0.025em; margin: 0 0 12px; }
-  .lead { color: var(--muted); max-width: 62ch; margin: 0 0 30px; }
-  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .feature { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-  .feature .num { color: var(--rust); font-weight: 800; font-size: 0.75rem; letter-spacing: 0.08em; }
-  .feature h3 { margin: 7px 0 6px; font-size: 1.02rem; }
-  .feature p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-  .band { background: #eae4d6; }
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: s; }
-  .step { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-  .step::before { counter-increment: s; content: "0" counter(s); display: block; font-weight: 800; color: var(--teal); font-size: 0.8rem; letter-spacing: 0.1em; }
-  .step h3 { margin: 6px 0; font-size: 0.98rem; }
-  .step p { margin: 0; color: var(--muted); font-size: 0.86rem; }
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 35px; align-items: start; }
-  .checklist { list-style: none; padding: 0; margin: 0; }
-  .checklist li { padding: 8px 0 8px 28px; position: relative; border-bottom: 1px solid var(--line); }
-  .checklist li::before { content: "✓"; position: absolute; left: 0; top: 8px; color: var(--teal); font-weight: 800; }
-  .price-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .price { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; position: relative; }
-  .price.hot { border-color: var(--rust); box-shadow: 0 8px 30px rgba(180,73,31,0.12); }
-  .price .badge { position: absolute; top: -11px; left: 20px; background: var(--rust); color: #fff; font-size: 0.68rem; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.05em; }
-  .price h3 { margin: 0 0 4px; }
-  .price .sum { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.03em; margin: 10px 0; }
-  .price .sum small { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
-  .price ul { padding-left: 18px; color: var(--muted); font-size: 0.86rem; }
-  .note { font-size: 0.78rem; color: var(--muted); margin-top: 18px; }
-  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
-  summary { cursor: pointer; font-weight: 650; }
-  details p { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
-  footer { background: var(--dark); color: #b9c4be; padding: 36px 0; font-size: 0.84rem; }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; background: var(--signal); display: inline-block; }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.65rem); line-height: 0.98;
+    letter-spacing: -0.045em; margin: 15px 0 18px; font-weight: 820;
+    max-width: 16ch; text-wrap: balance;
+  }
+  .hero p { color: var(--muted); font-size: 1rem; max-width: 52ch; margin: 0; }
+  .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+  .hero-note {
+    color: var(--muted); font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.02em; line-height: 1.55; margin-top: 20px;
+    border-left: 2px solid var(--signal); padding: 2px 0 2px 10px; max-width: 58ch;
+  }
+  .hero-note b { color: var(--ink); font-weight: 600; }
+
+  /* terminal mock */
+  .terminal {
+    background: var(--panel); border: 1px solid var(--line-hi);
+    border-radius: 6px; overflow: hidden;
+  }
+  .terminal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--panel-3); border-bottom: 1px solid var(--line);
+    padding: 8px 10px; color: var(--muted); font-family: var(--mono);
+    font-size: 9px; letter-spacing: 0.09em; text-transform: uppercase;
+  }
+  .terminal-head b { color: var(--green); font-weight: 600; }
+  .terminal-status { display: flex; border-bottom: 1px solid var(--line); }
+  .terminal-status div { flex: 1; padding: 8px 10px; border-right: 1px solid var(--line); }
+  .terminal-status div:last-child { border-right: 0; }
+  .terminal-status .k { color: var(--muted); font-family: var(--mono); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .terminal-status .v { font-family: var(--mono); font-size: 0.95rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .terminal-status .v.warn { color: var(--red); }
+  .terminal-status .v.ok { color: var(--green); }
+  .board { padding: 9px; }
+  .board-grid {
+    display: grid; grid-template-columns: 118px repeat(5, 1fr);
+    border: 1px solid var(--line); border-radius: 3px; overflow: hidden;
+    font-size: 0.62rem;
+  }
+  .board-grid > div {
+    background: var(--panel-2); border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line); padding: 5px 6px; min-height: 34px;
+    overflow: hidden;
+  }
+  .board-grid > div:nth-child(6n) { border-right: 0; }
+  .board-grid > div:nth-last-child(-n+6) { border-bottom: 0; }
+  .board-grid .hd {
+    background: var(--panel-3); color: var(--muted); font-family: var(--mono);
+    font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase;
+    display: flex; align-items: center;
+  }
+  .board-grid .unit-cell strong { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--ink); }
+  .board-grid .unit-cell span { display: block; color: var(--muted); font-size: 8.5px; }
+  .b-chip {
+    border-left: 2px solid var(--green); background: var(--green-soft);
+    color: #bdf3d4; padding: 3px 5px; border-radius: 2px;
+    font-family: var(--mono); font-size: 8.5px; line-height: 1.3;
+    margin-bottom: 3px;
+  }
+  .b-chip:last-child { margin-bottom: 0; }
+  .b-chip.warn { border-left-color: var(--red); background: var(--red-soft); color: #ffc9c5; }
+  .b-chip.hold { border-left-color: var(--signal); background: var(--amber-soft); color: #ffe3a0; }
+
+  /* kpi strip */
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+    margin-top: 32px; overflow: hidden;
+  }
+  .kpi { padding: 12px 14px; border-right: 1px solid var(--line); }
+  .kpi:last-child { border-right: 0; }
+  .kpi .k { color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .kpi .v { font-family: var(--mono); font-size: 1.2rem; font-variant-numeric: tabular-nums; margin-top: 3px; color: var(--signal); }
+  .kpi .m { color: var(--muted); font-size: 0.72rem; }
+
+  /* sections */
+  section { padding: 52px 0; border-bottom: 1px solid var(--line); }
+  .section-head { display: grid; grid-template-columns: 1fr 1.35fr; gap: 32px; align-items: end; margin-bottom: 24px; }
+  h2 { font-size: clamp(1.45rem, 3vw, 2.15rem); line-height: 1.05; letter-spacing: -0.03em; margin: 9px 0 0; font-weight: 780; }
+  .lead { color: var(--muted); max-width: 66ch; margin: 0; }
+  .section-head .lead { justify-self: end; }
+
+  /* module matrix */
+  .matrix { border: 1px solid var(--line-hi); border-radius: 6px; background: var(--panel); overflow: hidden; }
+  .mrow {
+    display: grid; grid-template-columns: 58px 1fr 156px 118px;
+    gap: 14px; align-items: center; padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mrow:last-child { border-bottom: 0; }
+  .mrow:hover { background: var(--panel-2); }
+  .mcode { font-family: var(--mono); font-size: 11px; color: var(--signal); letter-spacing: 0.04em; }
+  .mname { font-weight: 650; font-size: 0.9rem; }
+  .mname span { display: block; color: var(--muted); font-weight: 400; font-size: 0.76rem; margin-top: 1px; }
+  .msig { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .mstat {
+    justify-self: start; font-family: var(--mono); font-size: 9px;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--green);
+    border: 1px solid #2c6647; background: var(--green-soft); border-radius: 2px;
+    padding: 2px 6px; white-space: nowrap;
+  }
+  .mstat.muted { color: var(--muted); border-color: var(--line-hi); background: var(--panel-3); }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line-hi); border-radius: 6px; overflow: hidden; background: var(--panel); }
+  .step { padding: 16px; border-right: 1px solid var(--line); position: relative; }
+  .step:last-child { border-right: 0; }
+  .step .n { font-family: var(--mono); font-size: 10px; color: var(--signal); letter-spacing: 0.1em; }
+  .step h3 { font-size: 0.92rem; margin: 8px 0 5px; }
+  .step p { color: var(--muted); font-size: 0.8rem; margin: 0; }
+  .step::after {
+    content: ""; position: absolute; right: -1px; top: 16px;
+    width: 1px; height: 14px; background: var(--signal);
+  }
+  .step:last-child::after { display: none; }
+
+  /* spec / boundaries */
+  .spec { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-hi); border-radius: 6px; background: var(--panel); overflow: hidden; }
+  .spec-col { padding: 16px 18px; }
+  .spec-col + .spec-col { border-left: 1px solid var(--line); }
+  .spec-col h3 { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 10px; color: var(--green); }
+  .spec-col.out h3 { color: var(--red); }
+  .spec-row { display: grid; grid-template-columns: 54px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 0.84rem; }
+  .spec-row:last-child { border-bottom: 0; }
+  .spec-row .code { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 0.06em; padding-top: 2px; }
+  .spec-row.in .code { color: var(--green); }
+  .spec-row.out .code { color: var(--red); }
+
+  /* price */
+  .price-table { border: 1px solid var(--line-hi); border-radius: 6px; background: var(--panel); overflow: hidden; }
+  .price-row {
+    display: grid; grid-template-columns: 1.05fr 0.75fr 1.9fr 96px;
+    gap: 14px; align-items: center; padding: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .price-row:last-child { border-bottom: 0; }
+  .price-row.hot { background: var(--panel-2); border-left: 3px solid var(--signal); }
+  .price-row h3 { margin: 0; font-size: 0.95rem; }
+  .price-row h3 small { display: block; color: var(--muted); font-weight: 400; font-size: 0.72rem; margin-top: 2px; }
+  .price-row .sum { font-family: var(--mono); font-size: 1.08rem; font-variant-numeric: tabular-nums; color: var(--signal); }
+  .price-row .sum small { display: block; color: var(--muted); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .price-row ul { list-style: none; padding: 0; margin: 0; color: var(--muted); font-size: 0.78rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
+  .price-row li::before { content: "·"; color: var(--green); margin-right: 5px; }
+  .price-row .badge {
+    justify-self: end; font-family: var(--mono); font-size: 8px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--signal-ink); background: var(--signal);
+    border-radius: 2px; padding: 3px 6px; text-align: center;
+  }
+  .price-row .badge.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line-hi); }
+  .note { color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: 0.02em; margin: 12px 0 0; }
+
+  /* faq */
+  .faq { border: 1px solid var(--line-hi); border-radius: 6px; background: var(--panel); overflow: hidden; }
+  details { border-bottom: 1px solid var(--line); }
+  details:last-child { border-bottom: 0; }
+  summary {
+    cursor: pointer; padding: 12px 14px; font-weight: 650; font-size: 0.88rem;
+    display: flex; align-items: center; gap: 10px; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+"; font-family: var(--mono); color: var(--signal); width: 14px; flex: none; }
+  details[open] summary::before { content: "−"; }
+  summary:hover { background: var(--panel-2); }
+  details p { color: var(--muted); font-size: 0.83rem; margin: 0; padding: 0 14px 13px 38px; max-width: 90ch; }
+
+  /* contact */
+  .contact { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: start; }
+  .contact-box { border: 1px solid var(--line-hi); border-left: 3px solid var(--signal); border-radius: 4px; background: var(--panel); padding: 16px 18px; }
+  .contact-box h3 { margin: 0 0 6px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--signal); }
+  .contact-box p { color: var(--muted); font-size: 0.84rem; margin: 0; }
+  .contact-box p + p { margin-top: 8px; }
+
+  footer { color: var(--muted); padding: 30px 0 38px; font-size: 0.78rem; }
   footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
-  footer a { color: #e9e3d4; }
-  .danger { color: #8d2c2c; }
+  footer strong { color: var(--ink); letter-spacing: 0.08em; }
+  footer .mono { font-size: 10px; }
+
   @media (max-width: 900px) {
-    .hero .wrap, .split { grid-template-columns: 1fr; }
-    .features, .price-row { grid-template-columns: 1fr; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 28px; }
+    .section-head { grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    .section-head .lead { justify-self: start; }
+    .kpi-strip { grid-template-columns: 1fr 1fr; }
+    .kpi:nth-child(2) { border-right: 0; }
+    .kpi:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
     .steps { grid-template-columns: 1fr 1fr; }
-    .faq { grid-template-columns: 1fr; }
+    .step:nth-child(2) { border-right: 0; }
+    .step:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .step:nth-child(2)::after { display: none; }
+    .spec { grid-template-columns: 1fr; }
+    .spec-col + .spec-col { border-left: 0; border-top: 1px solid var(--line); }
+    .price-row { grid-template-columns: 1fr 1fr; }
+    .price-row ul { grid-column: 1 / -1; }
+    .price-row .badge { justify-self: start; }
+    .contact { grid-template-columns: 1fr; }
     .nav-links { display: none; }
   }
   @media (max-width: 560px) {
+    .wrap { padding: 0 14px; }
+    .sysbar .sys-set span:nth-child(2) { display: none; }
+    .hero { padding: 38px 0 32px; }
+    section { padding: 38px 0; }
+    h1 { max-width: none; }
+    .hero-actions .btn { flex: 1; }
+    .kpi-strip { grid-template-columns: 1fr; }
+    .kpi { border-right: 0; border-bottom: 1px solid var(--line); }
+    .kpi:last-child { border-bottom: 0; }
     .steps { grid-template-columns: 1fr; }
-    .hero { padding: 48px 0 40px; }
-    section { padding: 44px 0; }
+    .step { border-right: 0; border-bottom: 1px solid var(--line); }
+    .step:last-child { border-bottom: 0; }
+    .step::after { display: none; }
+    .mrow { grid-template-columns: 46px 1fr; gap: 8px 10px; }
+    .mname span { font-size: 0.74rem; }
+    .msig { grid-column: 2; }
+    .mstat { grid-column: 2; }
+    .price-row { grid-template-columns: 1fr; gap: 8px; }
+    .price-row ul { grid-template-columns: 1fr; }
+    .board-grid { grid-template-columns: 96px repeat(5, 1fr); font-size: 0.56rem; }
+    .board-grid > div { padding: 4px; }
+    .board-grid .hd { font-size: 7px; }
+    .b-chip { font-size: 7.5px; padding: 2px 3px; }
+    .terminal-status .v { font-size: 0.82rem; }
+    footer .wrap { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
   }
 </style>
 </head>
 <body>
+
+<div class="sysbar">
+  <div class="wrap">
+    <div class="sys-set">
+      <span>СМЕНА / ОПЕРАЦИОННЫЙ КОНТУР</span>
+      <span>ЛОКАЛЬНЫЙ СКЛАД</span>
+      <span>БЕЗ ОБЛАКА</span>
+    </div>
+    <div class="sys-set">
+      <span>БД <b>SQLITE</b></span>
+      <span>СЕТЬ <b>LAN</b></span>
+      <span>ВЕРСИЯ <b>MVP 0.1</b></span>
+    </div>
+  </div>
+</div>
+
 <header>
   <div class="wrap nav">
-    <div class="logo"><i></i> Смена</div>
-    <nav class="nav-links">
-      <a href="#features">Возможности</a>
-      <a href="#how">Как работает</a>
-      <a href="#price">Цена</a>
+    <div class="logo">
+      <i aria-hidden="true"></i>
+      <div>Смена<small>прокат инструмента</small></div>
+    </div>
+    <nav class="nav-links" aria-label="Разделы страницы">
+      <a href="#modules">Модули</a>
+      <a href="#flow">Порядок</a>
+      <a href="#scope">Границы</a>
+      <a href="#price">Тарифы</a>
       <a href="#faq">Вопросы</a>
     </nav>
-    <a class="btn" href="#contact">Показать демо</a>
+    <a class="btn small" href="#contact">Показать демо</a>
   </div>
 </header>
 
 <div class="hero">
   <div class="wrap">
     <div>
-      <div class="eyebrow">self-hosted · без облака · на русском</div>
-      <h1>Прокат видит, что свободно. Без двойных броней.</h1>
-      <p>«Смена» — локальный учёт занятости, броней, выдачи и возврата инструмента. Ставится на мини-ПК в подсобке, работает без интернета, данные остаются у проката.</p>
+      <div class="eyebrow">склад · брони · выдача · возврат</div>
+      <h1>Каждая единица на учёте. Каждая смена закрыта.</h1>
+      <p>«Смена» — локальная операционная панель для проката инструмента. Занятость, брони, выдача, возврат и залог в одном контуре. Ставится на мини-ПК в подсобке и работает без интернета.</p>
       <div class="hero-actions">
         <a class="btn" href="#contact">Запросить демонстрацию</a>
-        <a class="btn ghost" href="#features">Что внутри</a>
+        <a class="btn ghost" href="#modules">Состав системы</a>
       </div>
-      <div class="hero-note">MVP: 8 экранов, акты A4, залог, аудит, резервные копии. Без онлайн-оплаты и витрины.</div>
+      <div class="hero-note">
+        <b>MVP:</b> 8 экранов, акты A4, залог, аудит, резервные копии. Без онлайн-оплаты, витрины и внешних CDN.
+      </div>
     </div>
-    <div class="mock" aria-hidden="true">
-      <div class="mock-top"><span>Смена · Доска занятости</span><span>Пн–Сб</span></div>
-      <div class="mock-body">
-        <div class="mock-grid">
+
+    <div class="terminal" aria-hidden="true">
+      <div class="terminal-head">
+        <span>СМЕНА / ДОСКА ЗАНЯТОСТИ</span>
+        <b>LIVE · LOCAL</b>
+      </div>
+      <div class="terminal-status">
+        <div><div class="k">Единиц</div><div class="v">20</div></div>
+        <div><div class="k">Выдано</div><div class="v ok">06</div></div>
+        <div><div class="k">Просрочено</div><div class="v warn">02</div></div>
+        <div><div class="k">Смена</div><div class="v">ПН–СБ</div></div>
+      </div>
+      <div class="board">
+        <div class="board-grid">
           <div class="hd">Единица</div><div class="hd">пн 01</div><div class="hd">вт 02</div><div class="hd">ср 03</div><div class="hd">чт 04</div><div class="hd">пт 05</div>
-          <div>ИНВ-001<br>Перфоратор</div><div class="chip">БР-42</div><div class="chip">БР-42</div><div></div><div class="chip">БР-51</div><div></div>
-          <div>ИНВ-002<br>Шуруповёрт</div><div></div><div></div><div class="chip warn">просрочено</div><div class="chip warn">просрочено</div><div></div>
-          <div>ИНВ-003<br>Генератор</div><div class="chip">БР-44</div><div></div><div></div><div></div><div class="chip">БР-58</div>
-          <div>ИНВ-004<br>Компрессор</div><div></div><div class="chip">ремонт</div><div class="chip">ремонт</div><div></div><div></div>
+          <div class="unit-cell"><strong>ИНВ-001</strong><span>Перфоратор</span></div><div><div class="b-chip">БР-42</div></div><div><div class="b-chip">БР-42</div></div><div></div><div><div class="b-chip">БР-51</div></div><div></div>
+          <div class="unit-cell"><strong>ИНВ-002</strong><span>Шуруповёрт</span></div><div></div><div></div><div><div class="b-chip warn">просрочено</div></div><div><div class="b-chip warn">просрочено</div></div><div></div>
+          <div class="unit-cell"><strong>ИНВ-003</strong><span>Генератор</span></div><div><div class="b-chip">БР-44</div></div><div></div><div></div><div></div><div><div class="b-chip">БР-58</div></div>
+          <div class="unit-cell"><strong>ИНВ-004</strong><span>Компрессор</span></div><div></div><div><div class="b-chip hold">ремонт</div></div><div><div class="b-chip hold">ремонт</div></div><div></div><div></div>
         </div>
       </div>
     </div>
   </div>
+
+  <div class="wrap">
+    <div class="kpi-strip">
+      <div class="kpi"><div class="k">Контур</div><div class="v">01</div><div class="m">активная точка</div></div>
+      <div class="kpi"><div class="k">Каталог</div><div class="v">100–500</div><div class="m">единиц и комплектов</div></div>
+      <div class="kpi"><div class="k">Интернет</div><div class="v">0</div><div class="m">обязательных запросов</div></div>
+      <div class="kpi"><div class="k">Данные</div><div class="v">SQLITE</div><div class="m">на компьютере проката</div></div>
+    </div>
+  </div>
 </div>
 
-<section id="features">
+<section id="modules">
   <div class="wrap">
-    <div class="eyebrow">ежедневный цикл</div>
-    <h2>От звонка до возврата — на одном экране</h2>
-    <p class="lead">Каталог единиц и комплектов, календарь занятости, бронь с проверкой конфликтов, выдача по чек-листу, акт, залог и простая аналитика.</p>
-    <div class="features">
-      <div class="feature"><div class="num">01</div><h3>Доска занятости</h3><p>День и неделя по единицам. Локальные даты точки, просрочки, ремонт и брони «под риском».</p></div>
-      <div class="feature"><div class="num">02</div><h3>Брони без наложений</h3><p>Проверка пересечений и буфера подготовки в одной транзакции. Конкурентный запрос получает 409, а не вторую бронь.</p></div>
-      <div class="feature"><div class="num">03</div><h3>Выдача и возврат</h3><p>Чек-лист комплекта, состояние, повреждения, подписант и печатный акт A4 с хешем документа.</p></div>
-      <div class="feature"><div class="num">04</div><h3>Залог без онлайн-платежей</h3><p>Удержание, возврат и остаток сходятся. Приложение не принимает оплату и не подменяет кассу.</p></div>
-      <div class="feature"><div class="num">05</div><h3>Клиенты и история</h3><p>Физлица и организации, поиск по имени и телефону, история броней. Без сканов паспортов.</p></div>
-      <div class="feature"><div class="num">06</div><h3>Отчёты и копии</h3><p>Загрузка, простои, суммы и залоги по локальным датам. Экспорт CSV/JSON, backup и restore.</p></div>
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">ежедневный цикл</div>
+        <h2>Операционные модули смены</h2>
+      </div>
+      <p class="lead">От звонка до возврата — на одном экране. Каталог, календарь, бронь с проверкой конфликтов, выдача по чек-листу, акт, залог и простая аналитика.</p>
+    </div>
+    <div class="matrix">
+      <div class="mrow"><div class="mcode">M-01</div><div class="mname">Доска занятости<span>День и неделя по единицам, просрочки, ремонт и брони «под риском»</span></div><div class="msig">BOARD / CALENDAR</div><div class="mstat">В работе</div></div>
+      <div class="mrow"><div class="mcode">M-02</div><div class="mname">Брони без наложений<span>Проверка пересечений и буфера подготовки в одной транзакции</span></div><div class="msig">TRANSACTION / 409</div><div class="mstat">В работе</div></div>
+      <div class="mrow"><div class="mcode">M-03</div><div class="mname">Выдача и возврат<span>Чек-лист, состояние, повреждения, подписант и печатный акт A4</span></div><div class="msig">ISSUE / RETURN</div><div class="mstat">В работе</div></div>
+      <div class="mrow"><div class="mcode">M-04</div><div class="mname">Залог без онлайн-платежей<span>Удержание, возврат и остаток сходятся без подмены кассы</span></div><div class="msig">DEPOSIT / LEDGER</div><div class="mstat">В работе</div></div>
+      <div class="mrow"><div class="mcode">M-05</div><div class="mname">Клиенты и история<span>Физлица и организации, поиск по имени и телефону, история броней</span></div><div class="msig">CRM / LOCAL</div><div class="mstat">В работе</div></div>
+      <div class="mrow"><div class="mcode">M-06</div><div class="mname">Отчёты и копии<span>Загрузка, простои, суммы и залоги; CSV/JSON, backup и restore</span></div><div class="msig">REPORT / BACKUP</div><div class="mstat">В работе</div></div>
     </div>
   </div>
 </section>
 
-<section id="how" class="band">
+<section id="flow">
   <div class="wrap">
-    <div class="eyebrow">как проходит смена</div>
-    <h2>Четыре шага, без бумажного дубля</h2>
-    <p class="lead">Оператор работает с ноутбука или планшета в локальной сети. Интернет не обязателен.</p>
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">порядок операции</div>
+        <h2>Четыре шага, без бумажного дубля</h2>
+      </div>
+      <p class="lead">Оператор работает с ноутбука или планшета в локальной сети. Интернет не обязателен.</p>
+    </div>
     <div class="steps">
-      <div class="step"><h3>Смотрит доску</h3><p>Видит свободные единицы на нужный день и выбирает подходящую.</p></div>
-      <div class="step"><h3>Оформляет бронь</h3><p>Клиент, период, единицы. Система считает дни, сумму и залог и проверяет конфликты.</p></div>
-      <div class="step"><h3>Выдаёт</h3><p>Чек-лист, состояние, залог, подпись. Акт печатается или сохраняется в PDF браузером.</p></div>
-      <div class="step"><h3>Принимает возврат</h3><p>Фиксирует повреждения и удержание, возвращает остаток залога и закрывает бронь.</p></div>
+      <div class="step"><div class="n">01 / LOOK</div><h3>Смотрит доску</h3><p>Видит свободные единицы на нужный день и выбирает подходящую.</p></div>
+      <div class="step"><div class="n">02 / BOOK</div><h3>Оформляет бронь</h3><p>Клиент, период, единицы. Система считает дни, сумму и залог и проверяет конфликты.</p></div>
+      <div class="step"><div class="n">03 / ISSUE</div><h3>Выдаёт</h3><p>Чек-лист, состояние, залог, подпись. Акт печатается или сохраняется в PDF браузером.</p></div>
+      <div class="step"><div class="n">04 / RETURN</div><h3>Принимает возврат</h3><p>Фиксирует повреждения и удержание, возвращает остаток залога и закрывает бронь.</p></div>
     </div>
   </div>
 </section>
 
-<section>
-  <div class="wrap split">
-    <div>
-      <div class="eyebrow">границы продукта</div>
-      <h2>Что «Смена» делает и чего не делает</h2>
+<section id="scope">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">границы продукта</div>
+        <h2>Что «Смена» делает и чего не делает</h2>
+      </div>
       <p class="lead">Это операционный инструмент, а не касса и не бухгалтерия. Границы указаны честно, чтобы не было ложных ожиданий.</p>
     </div>
-    <div>
-      <ul class="checklist">
-        <li>Каталог, календарь, бронь, выдача, возврат, залог, акты, клиенты, отчёты</li>
-        <li>Роли owner / operator / viewer, сессии, CSRF, журнал действий</li>
-        <li>SQLite, резервное копирование и восстановление на другом компьютере</li>
-        <li>Работа в локальной сети без внешних CDN и запросов</li>
-        <li class="danger">Нет онлайн-оплаты, эквайринга, фискальных чеков и витрины</li>
-        <li class="danger">Нет SMS, e-mail, 1С и квалифицированной электронной подписи</li>
-        <li class="danger">Акт — простая печатная форма; юридическую силу проверяет юрист проката</li>
-      </ul>
+    <div class="spec">
+      <div class="spec-col in">
+        <h3>В контуре</h3>
+        <div class="spec-row in"><div class="code">IN-01</div><div>Каталог, календарь, бронь, выдача, возврат, залог, акты, клиенты, отчёты</div></div>
+        <div class="spec-row in"><div class="code">IN-02</div><div>Роли owner / operator / viewer, сессии, CSRF, журнал действий</div></div>
+        <div class="spec-row in"><div class="code">IN-03</div><div>SQLite, резервное копирование и восстановление на другом компьютере</div></div>
+        <div class="spec-row in"><div class="code">IN-04</div><div>Работа в локальной сети без внешних CDN и запросов</div></div>
+      </div>
+      <div class="spec-col out">
+        <h3>Вне контура</h3>
+        <div class="spec-row out"><div class="code">OUT-01</div><div>Нет онлайн-оплаты, эквайринга, фискальных чеков и витрины</div></div>
+        <div class="spec-row out"><div class="code">OUT-02</div><div>Нет SMS, e-mail, 1С и квалифицированной электронной подписи</div></div>
+        <div class="spec-row out"><div class="code">OUT-03</div><div>Акт — простая печатная форма; юридическую силу проверяет юрист проката</div></div>
+        <div class="spec-row out"><div class="code">OUT-04</div><div>Нет мобильного приложения и облачной синхронизации между точками</div></div>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="price" class="band">
+<section id="price">
   <div class="wrap">
-    <div class="eyebrow">цена-гипотеза, не оферта</div>
-    <h2>Стоимость установки и поддержки</h2>
-    <p class="lead">Цены требуют проверки на интервью. Железо, ОС, электричество и интернет — на стороне проката.</p>
-    <div class="price-row">
-      <div class="price hot">
-        <span class="badge">для одной точки</span>
-        <h3>Под ключ</h3>
-        <div class="sum">30–45 тыс. ₽ <small>установка</small></div>
-        <ul>
-          <li>Установка на компьютер проката</li>
-          <li>Настройка точки и часового пояса</li>
-          <li>Перенос 100–300 единиц вручную</li>
-          <li>Обучение 1–2 часа</li>
-          <li>Поддержка 4–6 тыс. ₽/мес</li>
-        </ul>
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">цена-гипотеза, не оферта</div>
+        <h2>Стоимость установки и поддержки</h2>
       </div>
-      <div class="price">
-        <h3>Самостоятельно</h3>
-        <div class="sum">2–3 тыс. ₽ <small>/мес</small></div>
-        <ul>
-          <li>Архив и инструкция</li>
-          <li>Обновления</li>
-          <li>Консультации</li>
-          <li>Установка силами проката</li>
-        </ul>
+      <p class="lead">Цены требуют проверки на интервью. Железо, ОС, электричество и интернет — на стороне проката.</p>
+    </div>
+    <div class="price-table">
+      <div class="price-row hot">
+        <h3>Под ключ<small>для одной точки</small></h3>
+        <div class="sum">30–45 тыс. ₽<small>установка</small></div>
+        <ul><li>Установка на компьютер проката</li><li>Настройка точки и часового пояса</li><li>Перенос 100–300 единиц вручную</li><li>Обучение 1–2 часа</li><li>Поддержка 4–6 тыс. ₽/мес</li></ul>
+        <span class="badge">основной</span>
       </div>
-      <div class="price">
-        <h3>Пилот</h3>
-        <div class="sum">30% <small>от установки</small></div>
-        <ul>
-          <li>1 точка, 20–50 единиц</li>
-          <li>1 неделя реальных выдач</li>
-          <li>Разбор ошибок</li>
-          <li>Предоплата до начала</li>
-        </ul>
+      <div class="price-row">
+        <h3>Самостоятельно<small>без выезда</small></h3>
+        <div class="sum">2–3 тыс. ₽<small>в месяц</small></div>
+        <ul><li>Архив и инструкция</li><li>Обновления</li><li>Консультации</li><li>Установка силами проката</li></ul>
+        <span class="badge ghost">архив</span>
+      </div>
+      <div class="price-row">
+        <h3>Пилот<small>проверка на точке</small></h3>
+        <div class="sum">30%<small>от установки</small></div>
+        <ul><li>1 точка, 20–50 единиц</li><li>1 неделя реальных выдач</li><li>Разбор ошибок</li><li>Предоплата до начала</li></ul>
+        <span class="badge ghost">пилот</span>
       </div>
     </div>
     <p class="note">HYPOTHESIS: цены и сроки не являются офертой. Окончательные условия — после демонстрации и интервью.</p>
@@ -250,8 +512,13 @@
 
 <section id="faq">
   <div class="wrap">
-    <div class="eyebrow">вопросы</div>
-    <h2>Коротко о важном</h2>
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">вопросы</div>
+        <h2>Коротко о важном</h2>
+      </div>
+      <p class="lead">Технические и продуктовые границы без маркетинговых обещаний.</p>
+    </div>
     <div class="faq">
       <details><summary>Нужен ли интернет?</summary><p>Нет для ежедневных операций. Приложение и браузер работают в локальной сети. Интернет нужен только для обновлений и удалённой поддержки, если вы её разрешите.</p></details>
       <details><summary>Где хранятся данные?</summary><p>В SQLite и файлах на компьютере проката. Резервная копия создаётся вручную или по расписанию средствами ОС; её можно восстановить на другом компьютере.</p></details>
@@ -263,26 +530,28 @@
   </div>
 </section>
 
-<section id="contact" class="band">
-  <div class="wrap split">
+<section id="contact">
+  <div class="wrap contact">
     <div>
       <div class="eyebrow">следующий шаг</div>
       <h2>Покажем 15 минут на ваших данных</h2>
-      <p class="lead">Демонстрация на ноутбуке: 20 единиц, бронь, выдача, возврат с удержанием, печать акта. Можно отключить Wi-Fi и повторить.</p>
-      <p><strong>Контакт:</strong> GitHub Issues репозитория проекта. Публичный адрес репозитория указывается при публикации; до этого связь — через владельца проекта.</p>
+      <p class="lead" style="margin-top:12px">Демонстрация на ноутбуке: 20 единиц, бронь, выдача, возврат с удержанием, печать акта. Можно отключить Wi-Fi и повторить.</p>
+      <p class="note"><strong>Контакт:</strong> GitHub Issues репозитория проекта. Публичный адрес указывается при публикации; до этого связь — через владельца проекта.</p>
     </div>
-    <div class="feature">
+    <div class="contact-box">
       <h3>Что подготовить к демо</h3>
-      <p>Список 10–20 реальных единиц с ценами и залогом, часы работы точки и один типичный сценарий выдачи/возврата. Этого достаточно, чтобы проверить скорость и конфликты.</p>
+      <p>Список 10–20 реальных единиц с ценами и залогом, часы работы точки и один типичный сценарий выдачи/возврата.</p>
+      <p>Этого достаточно, чтобы проверить скорость, конфликты и читаемость акта.</p>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <div><strong>Смена</strong> · self-hosted MVP для проката инструмента</div>
-    <div>MIT · цены и сроки — гипотеза, не оферта · <a href="#features">наверх</a></div>
+    <div><strong>СМЕНА</strong> · self-hosted MVP для проката инструмента</div>
+    <div class="mono">MIT · цены и сроки — гипотеза, не оферта · <a href="#modules">наверх</a></div>
   </div>
 </footer>
+
 </body>
 </html>

@@ -8,9 +8,16 @@
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Перейти к содержанию</a>
 <div class="boot" id="boot">Загрузка «Смены»…</div>
 
 <div id="shell" class="shell" hidden>
+  <div class="modebar" aria-hidden="true">
+    <div class="modebar-inner">
+      <span><i class="mode-dot"></i> Операционный контур</span>
+      <span class="mode-meta">SQLITE · LAN · LOCAL · БЕЗ ОБЛАКА</span>
+    </div>
+  </div>
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -34,7 +41,7 @@
     </div>
   </header>
 
-  <main class="main">
+  <main class="main" id="main">
     <section id="view-board" class="view">
       <div class="view-head">
         <div>

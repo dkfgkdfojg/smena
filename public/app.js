@@ -169,6 +169,7 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <div><strong>Смена</strong><small>смена временного пароля</small></div>
       </div>
+      <div class="login-meta"><span>ТЕРМИНАЛ 01</span><span>SQLITE · LOCAL</span></div>
       <p class="login-lead">Пароль был задан или сброшен администратором. Смените его, чтобы продолжить.</p>
       <form id="password-change-form" class="stack">
         <label class="field">Текущий пароль
@@ -294,7 +295,7 @@
           .join('');
         return `<td><div class="cell">${chips}</div></td>`;
       }).join('');
-      return `<tr><td class="unit-col"><strong>${esc(u.inventory_no)}</strong><span class="unit-model">${esc(u.model)}</span><span class="unit-status">${esc(STATUS_LABEL[u.status] || u.status)}</span></td>${cells}</tr>`;
+      return `<tr><td class="unit-col"><strong>${esc(u.inventory_no)}</strong><span class="unit-model">${esc(u.model)}</span><span class="unit-status ${esc(u.status)}">${esc(STATUS_LABEL[u.status] || u.status)}</span></td>${cells}</tr>`;
     }).join('');
     $('#board-table').innerHTML = head + `<tbody>${rows || `<tr><td colspan="${dates.length + 1}" class="empty-row">Нет единиц</td></tr>`}</tbody>`;
   }
